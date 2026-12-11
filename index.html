@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Real Chill Marketing</title>
+  <meta name="description" content="Real Chill Marketing, founded by Amani Mansura. Every record is a client story.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <header class="nav" id="nav" aria-label="Main">
+    <a class="pill pill--on" href="#clients">Real Chill › Clients</a>
+    <a class="pill" href="#studio">Studio</a>
+    <a class="pill" href="#contact">Contact</a>
+  </header>
+
+  <main>
+    <!-- Pinned scroll story: desk, push in, screen layout, unravel, record line -->
+    <section class="story" id="clients" aria-label="Clients">
+      <div class="stage" id="stage">
+       <div class="world" id="world">
+        <div class="desk" id="desk" aria-hidden="true">
+          <div class="desk__wall"></div>
+          <div class="desk__glow"></div>
+          <div class="desk__top"></div>
+          <div class="desk__edge"></div>
+          <div class="lamp"><div class="lamp__shade"></div><div class="lamp__pole"></div><div class="lamp__base"></div></div>
+          <div class="plant"><div class="plant__leaves"></div><div class="plant__pot"></div></div>
+          <div class="mug"></div>
+          <div class="keyboard"></div>
+          <div class="mouse"></div>
+          <div class="monitor" id="monitor">
+            <div class="monitor__stand"></div>
+            <div class="monitor__foot"></div>
+          </div>
+        </div>
+
+        <!-- The screen. Sized to the viewport, scaled down to sit inside the monitor. -->
+        <div class="screen" id="screen">
+          <div class="screen__bg" id="screenBg"></div>
+          <div class="tunnel" id="tunnel" aria-hidden="true"></div>
+          <div class="wall" id="wall" aria-hidden="true">
+            <div class="wall__side wall__side--l" id="wallL"></div>
+            <div class="wall__side wall__side--r" id="wallR"></div>
+            <div class="wall__floor"></div>
+          </div>
+          <div class="records" id="records"></div>
+          <div class="intro" id="intro">
+            <p class="eyebrow">Real Chill Marketing</p>
+            <h1 class="intro__title">Every record is a brand she helped build.</h1>
+            <p class="intro__sub">Founded by Amani Mansura</p>
+          </div>
+          <div class="lineui" id="lineui">
+            <div class="filters" id="filters" role="group" aria-label="Filter clients by service"></div>
+            <div class="view-toggle" role="group" aria-label="View">
+              <button class="pill pill--on" type="button" id="viewCrate" aria-pressed="true">Crate</button>
+              <button class="pill" type="button" id="viewIndex" aria-pressed="false">Index</button>
+            </div>
+            <p class="hint">Hover a record. Click to pull it out.</p>
+          </div>
+        </div>
+       </div>
+
+        <p class="scroll-cue" id="scrollCue">
+          <svg aria-hidden="true" width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="18" rx="6"/><line x1="7" y1="5" x2="7" y2="9"/></svg>
+          Scroll to step in
+        </p>
+      </div>
+    </section>
+
+    <!-- Index view: plain list of every client -->
+    <section class="index" id="index" hidden aria-label="Client index">
+      <div class="index__inner">
+        <h2 class="index__title">Index</h2>
+        <ol class="index__list" id="indexList"></ol>
+        <button class="pill" type="button" id="indexClose">Back to the crate</button>
+      </div>
+    </section>
+
+    <section class="studio" id="studio" aria-labelledby="studioTitle">
+      <div class="studio__portrait" role="img" aria-label="Portrait of Amani Mansura (placeholder)">Amani Mansura portrait</div>
+      <div class="studio__copy">
+        <h2 id="studioTitle" class="studio__title">Real Chill Marketing</h2>
+        <p>Founded by Amani Mansura. [Short bio and what Real Chill does, in her voice. Two or three sentences.]</p>
+        <p class="eyebrow">Services</p>
+        <ul class="plain">
+          <li>[Service one]</li>
+          <li>[Service two]</li>
+          <li>[Service three]</li>
+          <li>[Service four]</li>
+        </ul>
+      </div>
+      <div class="studio__clients">
+        <p class="eyebrow">Clients</p>
+        <ul class="plain" id="studioClients"></ul>
+      </div>
+      <div class="contact" id="contact">
+        <p class="contact__line">Let’s make something real.</p>
+        <a class="pill pill--dark" href="mailto:hello@example.com">[Email or booking link]</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Record detail -->
+  <div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="detailName" hidden>
+    <button class="detail__close pill" type="button" id="detailClose">Back to the crate</button>
+    <div class="detail__art">
+      <div class="disc disc--big" id="detailDisc"><div class="disc__label" id="detailLabel"><span id="detailLabelName"></span><small>Real Chill</small></div></div>
+      <div class="sleeve sleeve--big" id="detailSleeve"><span class="sleeve__name" id="detailSleeveName"></span></div>
+    </div>
+    <div class="detail__info">
+      <p class="eyebrow" id="detailMeta"></p>
+      <h2 class="detail__name" id="detailName"></h2>
+      <p id="detailLine"></p>
+      <p class="eyebrow">Tracklist</p>
+      <ol class="tracklist" id="detailTracks"></ol>
+      <p class="detail__quote">“[Client quote]”</p>
+      <div class="detail__actions">
+        <button class="pill" type="button" id="detailPrev">Previous record</button>
+        <button class="pill pill--dark" type="button" id="detailNext">Next record</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
