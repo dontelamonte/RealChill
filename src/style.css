@@ -67,14 +67,7 @@ a { color: inherit; }
 .ring__tile { position: absolute; left: 50%; top: 50%; border-radius: 3px; }
 .tunnel__core { position: absolute; width: 12vmin; height: 12vmin; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8vmin rgba(217,183,126,.6); }
 
-.wall { position: absolute; inset: 0; perspective: 900px; opacity: 0; }
-.wall__side { position: absolute; top: 8vh; width: 30vw; height: 58vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.wall__side--l { left: -4vw; transform: rotateY(50deg); transform-origin: right center; }
-.wall__side--r { right: -4vw; transform: rotateY(-50deg); transform-origin: left center; }
-.wall__side div, .deco { border-radius: 4px; }
-.wall__floor { position: absolute; left: -10vw; right: -10vw; top: 66vh; height: 60vh; border-radius: 50%; background: radial-gradient(ellipse at center top, #b99c6e 0%, #5d4a32 40%, rgba(9,9,11,0) 72%); }
-
-.intro { position: absolute; left: 4vw; bottom: 7vh; max-width: 34rem; color: #f3efe8; }
+.intro { position: absolute; left: 4vw; top: 8vh; max-width: 34rem; color: #f3efe8; }
 .intro .eyebrow { color: #b8ad9c; }
 .intro__title { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 5vw, 72px); line-height: 1.02; margin: 10px 0; }
 .intro__sub { margin: 0; color: #cfc6b8; font-size: 14px; }

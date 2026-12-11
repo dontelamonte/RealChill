@@ -12,7 +12,6 @@ const monitor = $('monitor');
 const screen = $('screen');
 const screenBg = $('screenBg');
 const tunnel = $('tunnel');
-const wall = $('wall');
 const recordsEl = $('records');
 const intro = $('intro');
 const lineui = $('lineui');
@@ -21,7 +20,7 @@ const cue = $('scrollCue');
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PALETTE = ['#2d3b4f', '#4a3a2c', '#1f3a35', '#5a2f3a', '#3c3c48', '#6b5a3e', '#24303f', '#40523f', '#55324f', '#6a4a2a', '#33465a', '#7a5c48'];
-const LINE_START = 0.84; // timeline progress where the record line is settled
+const LINE_START = 0.8; // timeline progress where the record line is settled
 
 let tl = null;
 let activeFilter = 'All';
@@ -45,24 +44,6 @@ const recs = clients.map((c, i) => {
   recordsEl.appendChild(btn);
   return btn;
 });
-
-const decos = Array.from({ length: 6 }, (_, i) => {
-  const d = document.createElement('div');
-  d.className = 'deco';
-  d.style.position = 'absolute';
-  d.style.background = PALETTE[(i + 5) % PALETTE.length];
-  recordsEl.appendChild(d);
-  return d;
-});
-
-for (const side of [$('wallL'), $('wallR')]) {
-  for (let i = 0; i < 12; i++) {
-    const d = document.createElement('div');
-    d.style.background = PALETTE[(i * 5 + (side.id === 'wallR' ? 3 : 0)) % PALETTE.length];
-    d.style.opacity = '0.8';
-    side.appendChild(d);
-  }
-}
 
 // Tunnel: rings of small client screens around a warm core
 const rings = [];
@@ -119,16 +100,6 @@ function measure() {
   const sy = Math.max(vh * 0.08, vh * 0.555 - sh - bezel);
   const S = vw / sw;
 
-  // Wall grid (video 1 layout): 6 columns by 3 rows in the middle of the screen
-  const gx0 = vw * (narrow ? 0.06 : 0.27);
-  const gx1 = vw * (narrow ? 0.94 : 0.73);
-  const gy0 = vh * 0.1;
-  const gy1 = vh * 0.6;
-  const gap = 8;
-  const cw = (gx1 - gx0 - gap * 5) / 6;
-  const ch = (gy1 - gy0 - gap * 2) / 3;
-  const cell = (col, row) => ({ x: gx0 + col * (cw + gap), y: gy0 + row * (ch + gap), w: cw, h: ch });
-
   // Record line (video 2 layout): one diagonal line, front record at bottom left
   const base = Math.min(vh * 0.36, vw * (narrow ? 0.42 : 0.23));
   const stepX = vw * (narrow ? 0.11 : 0.085);
@@ -138,7 +109,7 @@ function measure() {
     return { x: vw * 0.05 + stepX + j * stepX, y: vh * 0.8 - s - stepY - j * stepY, w: s, h: s, z: 100 - j };
   };
 
-  return { vw, vh, sw, sh, sx, sy, bezel, S, cell, line, stepX, stepY, narrow };
+  return { vw, vh, sw, sh, sx, sy, bezel, S, line, stepX, stepY, narrow };
 }
 
 function layoutStatic(g) {
@@ -159,18 +130,24 @@ function layoutStatic(g) {
   });
 }
 
-function wallPose(i, g) {
-  // Bottom row holds clients 1 to 6 (they unravel first), middle row holds 7 to 12
-  const row = i < 6 ? 2 : 1;
-  const col = i % 6;
-  return g.cell(col, row);
+function ringPose(i, g) {
+  // Client tiles sit on the bottom arc of the third ring (scaled 1.35 by the push in), first client at bottom left
+  const vmin = Math.min(g.vw, g.vh);
+  const k = 2;
+  const r = vmin * (0.12 + k * 0.085) * 1.35;
+  const tw = vmin * (0.05 + k * 0.022) * 1.35;
+  const a = 150 - (i * 120) / (clients.length - 1);
+  const rad = (a * Math.PI) / 180;
+  const cx = g.vw / 2 + r * Math.cos(rad);
+  const cy = g.vh / 2 + r * Math.sin(rad);
+  return { x: cx - tw / 2, y: cy - (tw * 0.62) / 2, w: tw, h: tw * 0.62, rot: a + 90 };
 }
 
 /* ---------- The scroll timeline ---------- */
 
 function build() {
   if (tl) { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); }
-  gsap.killTweensOf([world, desk, ...recs, ...decos, core, wall, intro, screenBg, recordsEl, cue, lineui]);
+  gsap.killTweensOf([world, desk, ...recs, core, intro, screenBg, recordsEl, cue, lineui]);
   geo = measure();
   const g = geo;
   layoutStatic(g);
@@ -182,19 +159,14 @@ function build() {
   gsap.set(desk, { autoAlpha: 1 });
   gsap.set(rings, { scale: 1, autoAlpha: 1 });
   gsap.set(core, { scale: 1, autoAlpha: 1 });
-  gsap.set(wall, { autoAlpha: 0 });
   gsap.set(intro, { autoAlpha: 0, y: 20 });
   gsap.set(lineui, { autoAlpha: 0 });
   gsap.set(screenBg, { backgroundColor: '#09090b' });
   gsap.set(recordsEl, { x: 0, y: 0 });
   recs.forEach((r, i) => {
-    const p = wallPose(i, g);
-    gsap.set(r, { x: p.x, y: p.y, width: p.w, height: p.h, rotationY: 0, zIndex: 100 - i, autoAlpha: 0, scale: 0.85 });
+    const p = ringPose(i, g);
+    gsap.set(r, { x: p.x, y: p.y, width: p.w, height: p.h, rotation: p.rot, rotationY: 0, zIndex: 100 - i, autoAlpha: 0, scale: 1 });
     gsap.set(r.querySelector('.disc'), { autoAlpha: 0, top: '0%' });
-  });
-  decos.forEach((d, i) => {
-    const p = g.cell(i, 0);
-    gsap.set(d, { x: p.x, y: p.y, width: p.w, height: p.h, autoAlpha: 0, scale: 0.85 });
   });
 
   tl = gsap.timeline({ defaults: { ease: 'power2.inOut' } });
@@ -205,29 +177,26 @@ function build() {
     .to(rings, { scale: 1.35, duration: 2.2, ease: 'none' }, 1.2)
     .set(desk, { autoAlpha: 0 }, 3.45);
 
-  // Tunnel rushes past the camera, the video 1 layout settles in
-  tl.to(rings, { scale: 6, autoAlpha: 0, duration: 1.1, stagger: { each: 0.05, from: 'end' }, ease: 'power2.in' }, 3.2)
-    .to(core, { scale: 8, autoAlpha: 0, duration: 1, ease: 'power2.in' }, 3.4)
-    .to(wall, { autoAlpha: 1, duration: 0.8 }, 3.9)
-    .to([...decos, ...recs], { autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.02, ease: 'power2.out' }, 3.9)
-    .to(intro, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 4.3);
+  // The tunnel keeps spinning; client tiles light up on its outer ring
+  tl.to(recs, { autoAlpha: 1, duration: 0.5, stagger: 0.03, ease: 'power2.out' }, 3.3)
+    .to(intro, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 3.5);
 
-  // 03: the bottom unravels into one line, each tile squaring up into a record
-  tl.to(intro, { autoAlpha: 0, y: -10, duration: 0.4 }, 5.3)
-    .to(decos, { autoAlpha: 0, y: '-=40', duration: 0.6, stagger: 0.04 }, 5.4)
-    .to(wall, { autoAlpha: 0, duration: 1.2 }, 5.6)
-    .to(screenBg, { backgroundColor: '#f5f5f3', duration: 1.6, ease: 'none' }, 5.8);
+  // 03: the tunnel unravels like a string, each client tile squaring up into a record
+  tl.to(intro, { autoAlpha: 0, y: -10, duration: 0.4 }, 4.6)
+    .to(rings, { scale: 1.9, autoAlpha: 0, duration: 1.6, stagger: { each: 0.15, from: 'end' }, ease: 'power2.in' }, 4.5)
+    .to(core, { scale: 3, autoAlpha: 0, duration: 1, ease: 'power2.in' }, 5.6)
+    .to(screenBg, { backgroundColor: '#f5f5f3', duration: 1.8, ease: 'none' }, 5.0);
   recs.forEach((r, i) => {
     const p = g.line(i);
-    const at = 5.4 + i * 0.17;
-    tl.to(r, { x: p.x, y: p.y, width: p.w, height: p.h, rotationY: -40, duration: 1.1, ease: 'power3.inOut' }, at)
+    const at = 4.5 + i * 0.17;
+    tl.to(r, { x: p.x, y: p.y, width: p.w, height: p.h, rotation: 0, rotationY: -40, duration: 1.2, ease: 'power3.inOut' }, at)
       .set(r, { zIndex: p.z }, at + 0.3)
-      .to(r.querySelector('.disc'), { autoAlpha: 1, top: '-32%', duration: 0.5, ease: 'power2.out' }, at + 0.8);
+      .to(r.querySelector('.disc'), { autoAlpha: 1, top: '-32%', duration: 0.5, ease: 'power2.out' }, at + 0.9);
   });
 
   // 04: the record line, gently drifting along its diagonal
-  tl.to(lineui, { autoAlpha: 1, duration: 0.4 }, 8.3)
-    .to(recordsEl, { x: -g.stepX, y: g.stepY, duration: 1.6, ease: 'none' }, 8.4)
+  tl.to(lineui, { autoAlpha: 1, duration: 0.4 }, 7.6)
+    .to(recordsEl, { x: -g.stepX, y: g.stepY, duration: 1.8, ease: 'none' }, 7.7)
     .to({}, { duration: 0.2 });
 
   inLine = null;

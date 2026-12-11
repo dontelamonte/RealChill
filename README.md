@@ -4,7 +4,7 @@ A first working demo of the Real Chill site, founded by Amani Mansura. It follow
 
 1. **Desk.** A warm home office with a monitor that is already playing the intro.
 2. **Push in.** Scrolling zooms into the monitor until the screen fills the window, and a tunnel of client screens rushes past.
-3. **Unravel.** The screen settles into a dark curved layout of client tiles, then the bottom row lets go tile by tile and falls into one long line. Each tile squares up into a record sleeve as it lands, and the room fades to white.
+3. **Unravel.** The tunnel keeps spinning while client tiles on one ring come loose and unspool into one long line, like a string. Each tile squares up into a record sleeve as it lands, and the room fades to white.
 4. **The record line.** Every client is an album sleeve with its vinyl peeking out, standing on one diagonal line. Filters, a Crate or Index toggle, and hover lifts the record.
 5. **Pulling out a record.** Clicking a record opens it: the sleeve comes forward, the vinyl slides out and spins, and the case study reads like an album tracklist.
 6. **Studio and contact.** Amani's bio, services, the client list and the contact button.
